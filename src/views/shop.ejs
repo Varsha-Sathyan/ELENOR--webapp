@@ -1,59 +1,35 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title><%= title %> | ELENOR</title>
-  <link rel="stylesheet" href="/css/home.css">
-  <link rel="stylesheet" href="/css/shop.css">
-  <% if (signedIn) { %><script src="/js/session-history.js" defer data-watch-customer-session></script><% } %>
-</head>
-<body>
-  <header class="site-header">
-    <a class="brand" href="/">ELENOR<span>SKINCARE</span></a>
-    <div class="shop-navigation"><a href="/products">Products</a><a href="/cart">Shopping Bag</a></div>
-  </header>
-  <main class="section-wrap shop-page">
-    <% if (page === 'products') { %>
-      <h1><%= title %></h1>
-      <%- include('product-cards') %>
-    <% } else if (page === 'product') { %>
-      <a class="shop-back" href="/products">← All products</a>
-      <article class="product-detail">
-        <img src="/images/home/<%= product.slug %>.jpg" alt="<%= product.name %>" width="1254" height="1254">
-        <div>
-          <p class="eyebrow"><%= product.category %></p>
-          <h1><%= product.name %></h1>
-          <p class="product-price"><%= money(product.price) %></p>
-          <p><%= product.description %></p>
-          <form method="post" action="/cart/<%= product.slug %>">
-            <input type="hidden" name="_csrf" value="<%= cartToken %>">
-            <button class="shop-button" name="action" value="add">Add to Bag</button>
-          </form>
-        </div>
-      </article>
-    <% } else { %>
-      <h1><%= title %></h1>
-      <% if (lines.length) { %>
-        <ul class="bag-list">
-          <% for (const { product, quantity } of lines) { %>
-            <li>
-              <a href="/products/<%= product.slug %>"><img src="/images/home/<%= product.slug %>.jpg" alt="" width="80" height="80"></a>
-              <div><a href="/products/<%= product.slug %>"><strong><%= product.name %></strong></a><p>Quantity <%= quantity %> · <%= money(product.price * quantity) %></p></div>
-              <form method="post" action="/cart/<%= product.slug %>">
-                <input type="hidden" name="_csrf" value="<%= cartToken %>">
-                <button class="shop-button secondary" name="action" value="remove">Remove</button>
-              </form>
-            </li>
-          <% } %>
-        </ul>
-        <p class="bag-subtotal"><strong>Subtotal <%= money(subtotal) %></strong></p>
-        <p>Checkout is currently unavailable.</p>
-      <% } else { %>
-        <p>Your shopping bag is empty.</p>
-      <% } %>
-      <a class="shop-button" href="/products">Continue Shopping</a>
-    <% } %>
-  </main>
-</body>
-</html>
+<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title><%= title %> | ELENOR</title><link rel="stylesheet" href="/css/home.css"><link rel="stylesheet" href="/css/shop.css"><link rel="stylesheet" href="/css/storefront.css"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/css/editorial.css"><link rel="stylesheet" href="/css/shop-panels.css"><% if(signedIn) { %><script src="/js/session-history.js" defer data-watch-customer-session></script><% } %></head><body class="shop-body">
+<%- include('shop-nav') %>
+<main class="section-wrap shop-page">
+<% if(shopError) { %><p class="shop-alert" role="alert"><%= shopError %></p><% } %>
+<% if(page === 'products') { %>
+<%- include('shop-listing') %>
+<% } else if(page === 'product') { %>
+
+<article class="product-detail" data-product-detail data-status-url="/products/<%= product.slug %>/status"><div><div class="product-detail-gallery"><% for(const [index,image] of product.images.entries()) { %><button type="button" class="product-zoom-trigger" data-zoom-image="<%= image %>" aria-label="Zoom <%= product.name %>, image <%= index+1 %>"><img src="<%= image %>" alt="<%= product.name %>, image <%= index+1 %>" width="800" height="800" loading="<%= index ? 'lazy' : 'eager' %>"><span>Zoom +</span></button><% } %></div></div><div>
+<p class="eyebrow"><%= product.category %><%= product.brand ? ' · '+product.brand : '' %></p><h1><%= product.name %></h1><a class="review-summary" href="#reviews"><%= reviewData.count ? '★ '+reviewData.average.toFixed(1)+' / 5 · '+reviewData.count+' review'+(reviewData.count===1?'':'s') : 'No reviews yet — be the first' %></a>
+<p class="product-price"><span data-variant-price><%= money(selectedVariant.price) %></span> <del data-variant-original <%= product.discountPercent>0?'':'hidden' %>><%= money(selectedVariant.originalPrice) %></del><% if(product.discountPercent>0) { %><span class="discount-badge"><%= product.discountPercent %>% off</span><% } %></p><p><%= product.description %></p>
+<p class="stock-status <%= selectedVariant.stock<=0 ? 'sold-out' : '' %>" data-stock-status><%= selectedVariant.stock>0 ? 'In stock · '+selectedVariant.stock+' available' : 'Sold out / Out of stock' %></p><p class="shop-muted">Maximum <%= MAX_QUANTITY %> units per product, subject to stock.</p>
+<% if(product.couponCode && product.couponExpiresAt && new Date(product.couponExpiresAt)>new Date()) { %><aside class="coupon-offer">Use <strong><%= product.couponCode %></strong> in your cart for an extra <%= product.couponPercent %>% off this product. Valid until <%= new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeZone:'Asia/Kolkata'}).format(new Date(product.couponExpiresAt)) %>.</aside><% } %>
+<section class="product-volumes"><h2 data-size-heading aria-live="polite"><%= selectedVariant.label.replace('size','Size') %></h2><fieldset class="volume-options"><legend>SELECT VOLUME / BOTTLE SIZE</legend><div class="volume-cards"><% for(const variant of product.variants || [selectedVariant]) { %><label class="volume-card"><input type="radio" name="variant" value="<%= variant.key %>" form="add-to-bag-form" data-variant-option data-label="<%= variant.label.replace('size','Size') %>" data-volume="<%= variant.volume %>" data-price="<%= variant.price %>" data-original="<%= variant.originalPrice %>" data-stock="<%= variant.stock %>" data-enabled="<%= variant.enabled %>" <%= selectedVariant.key===variant.key?'checked':'' %> <%= !variant.enabled?'disabled':'' %>><span class="volume-number"><%= variant.volume %> ML</span><span class="volume-name"><%= variant.label.replace('size','Size') %></span><span class="volume-price" data-option-price><%= money(variant.price) %></span><span class="volume-availability" data-option-availability><%= !variant.enabled?'Unavailable':variant.stock===0?'Out of stock':'' %></span></label><% } %></div></fieldset><div class="detail-quantity" role="group" aria-label="Select quantity"><button type="button" data-quantity-minus aria-label="Decrease quantity" disabled>−</button><label class="sr-only" for="detail-quantity">Quantity</label><input id="detail-quantity" name="quantity" form="add-to-bag-form" type="number" min="1" max="<%= Math.max(1,Math.min(MAX_QUANTITY,selectedVariant.stock)) %>" value="1" data-detail-quantity data-maximum="<%= MAX_QUANTITY %>" required><button type="button" data-quantity-plus aria-label="Increase quantity" <%= selectedVariant.stock<=1||!selectedVariant.enabled?'disabled':'' %>>+</button></div></section><div class="detail-actions"><form id="add-to-bag-form" method="post" action="/cart/<%= product.slug %>"><input type="hidden" name="_csrf" value="<%= cartToken %>"><button class="shop-button" name="action" value="add" data-stock-button <%= selectedVariant.stock<=0||!selectedVariant.enabled?'disabled':'' %>><%= selectedVariant.stock<=0||!selectedVariant.enabled?'Out of stock':'Add to Bag' %></button></form><form method="post" action="/wishlist/<%= product.slug %>"><input type="hidden" name="_csrf" value="<%= cartToken %>"><button class="shop-button secondary" name="action" value="add">♡ Save to wishlist</button></form></div>
+<section class="product-highlights"><h2>Product highlights</h2><% if(product.highlights.length) { %><ul><% for(const highlight of product.highlights) { %><li><%= highlight %></li><% } %></ul><% } else { %><p>Category: <%= product.category %><%= product.brand ? ' · Brand: '+product.brand : '' %>. See the description above for product information.</p><% } %></section></div></article>
+<section id="reviews" class="product-reviews"><h2>Customer ratings &amp; reviews</h2><p><%= reviewData.count ? reviewData.average.toFixed(1)+' out of 5 from '+reviewData.count+' customer review(s).' : 'There are no reviews for this product yet.' %></p>
+<% for(const review of reviewData.reviews) { %><article class="customer-review"><strong><%= review.user?.fullName?.split(' ')[0] || 'Customer' %></strong><span aria-label="<%= review.rating %> out of 5 stars"><%= '★'.repeat(review.rating)+'☆'.repeat(5-review.rating) %></span><p><%= review.comment %></p><small><%= new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeZone:'Asia/Kolkata'}).format(review.createdAt) %></small></article><% } %>
+<% if(reviewData.pages>1) { %><nav class="shop-pagination" aria-label="Review pages"><% if(reviewData.page>1) { %><a href="?reviewsPage=<%= reviewData.page-1 %>#reviews">← Previous reviews</a><% } %><span><%= reviewData.page %> / <%= reviewData.pages %></span><% if(reviewData.page<reviewData.pages) { %><a href="?reviewsPage=<%= reviewData.page+1 %>#reviews">Next reviews →</a><% } %></nav><% } %>
+<% if(product.demoReviews?.length) { %><section class="demo-review-section" aria-label="Illustrative reviews"><div class="demo-review-heading"><h3>Sample reviews</h3><span class="demo-label">DEMO CONTENT</span></div><p class="shop-muted">Illustrative ratings and written reviews for previewing this page. These are not customer submissions and are excluded from the customer rating above.</p><p class="demo-rating"><span aria-label="Sample average rating"><%= (product.demoReviews.reduce((sum,review)=>sum+review.rating,0)/product.demoReviews.length).toFixed(1) %> / 5</span> · <%= product.demoReviews.length %> sample ratings</p><% for(const review of product.demoReviews) { %><article class="customer-review sample-review"><div><strong><%= review.author %></strong> <span class="demo-label">Sample review</span></div><span aria-label="Sample: <%= review.rating %> out of 5 stars"><%= '★'.repeat(review.rating)+'☆'.repeat(5-review.rating) %></span><p><%= review.comment %></p></article><% } %></section><% } %>
+<% if(signedIn) { %><form class="review-form" method="post" action="/products/<%= product.slug %>/reviews"><input type="hidden" name="_csrf" value="<%= cartToken %>"><h3>Write or update your review</h3><label for="rating">Rating</label><select id="rating" name="rating" required><option value="">Choose rating</option><% for(let rating=5;rating>=1;rating--) { %><option value="<%= rating %>"><%= rating %> star<%= rating===1?'':'s' %></option><% } %></select><label for="comment">Your review</label><textarea id="comment" name="comment" minlength="10" maxlength="2000" rows="4" required></textarea><button class="shop-button">Save review</button><p class="shop-muted">One review per account per product. Submitting again updates your review.</p></form><% } else { %><p><a href="/login">Sign in to write a review.</a></p><% } %></section>
+<% if(related.length) { %><section class="related-products"><h2>You may also like</h2><%- include('product-cards',{products:related}) %></section><% } %>
+<dialog id="image-zoom" class="image-zoom" aria-labelledby="zoom-title"><header><h2 id="zoom-title"><%= product.name %></h2><button type="button" data-close-zoom aria-label="Close zoom">×</button></header><label>Zoom <input type="range" min="100" max="300" step="10" value="100" data-zoom-range></label><p class="shop-muted">Increase zoom, then scroll to view image details.</p><div class="zoom-scroll"><img alt="Zoomed product image" data-zoom-preview></div></dialog>
+<% } else if(page === 'wishlist') { %><h1>My Wishlist</h1><p>Products move out of your wishlist when added to your bag.</p><% if(!products.length) { %><p>Your wishlist is empty.</p><a href="/products">Browse products →</a><% } %><%- include('product-cards',{wishlistPage:true}) %>
+<% } else if(page === 'checkout') { %><h1>Checkout Review</h1><p>All products and quantities have been checked against current availability.</p><ul class="checkout-lines"><% for(const line of cart.lines) { %><li><%= line.product.name %> — <%= line.variantLabel %> × <%= line.quantity %> <strong><%= money(line.product.price*line.quantity) %></strong></li><% } %></ul><p>Subtotal: <%= money(cart.subtotal) %></p><% if(cart.discount>0) { %><p>Coupon discount: −<%= money(cart.discount) %></p><% } %><h2>Total: <%= money(cart.total) %></h2><p>Payment and order placement are not available yet. Items are not reserved until an order is placed.</p><a class="shop-button secondary" href="/cart">Back to Bag</a>
+<% } else { %>
+<h1>Shopping Bag</h1><p class="shop-muted">Maximum <%= cart.MAX_QUANTITY %> units per product. Availability is checked again when you continue.</p>
+<% if(cart.lines.length) { %><ul class="enhanced-bag"><% for(const line of cart.lines) { %><li><% if(line.product) { %><a href="/products/<%= line.slug %>"><img src="<%= line.product.images[0] %>" alt="<%= line.product.name %>" width="100" height="100"></a><% } else { %><div class="unavailable-image">Unavailable</div><% } %><div><h2><% if(line.product) { %><a href="/products/<%= line.slug %>"><%= line.product.name %></a><% } else { %>Unavailable product<% } %></h2><p class="cart-variant-label"><%= line.variantLabel %></p><% if(line.issue) { %><p class="shop-alert" role="alert"><%= line.issue %></p><% } %><p><%= line.product ? money(line.product.price) : '—' %> · Quantity <%= line.quantity %></p>
+<% if(line.product && line.product.stock>0 && line.limit>0) { %><div class="quantity-controls"><form method="post" action="/cart/<%= line.slug %>"><input type="hidden" name="variant" value="<%= line.variantId %>"><input type="hidden" name="_csrf" value="<%= cartToken %>"><button class="shop-button secondary" name="action" value="decrement" aria-label="Decrease quantity of <%= line.product.name %>">−</button></form><form method="post" action="/cart/<%= line.slug %>"><input type="hidden" name="variant" value="<%= line.variantId %>"><input type="hidden" name="_csrf" value="<%= cartToken %>"><label class="sr-only" for="quantity-<%= line.key %>">Quantity for <%= line.product.name %></label><input id="quantity-<%= line.key %>" name="quantity" type="number" min="1" max="<%= line.limit %>" value="<%= Math.min(line.quantity,line.limit) %>" required><button class="shop-button secondary" name="action" value="set">Update</button></form><form method="post" action="/cart/<%= line.slug %>"><input type="hidden" name="variant" value="<%= line.variantId %>"><input type="hidden" name="_csrf" value="<%= cartToken %>"><button class="shop-button secondary" name="action" value="increment" aria-label="Increase quantity of <%= line.product.name %>" <%= line.quantity>=line.limit?'disabled':'' %>>+</button></form></div><% } %>
+<form method="post" action="/cart/<%= line.slug %>"><input type="hidden" name="variant" value="<%= line.variantId %>"><input type="hidden" name="_csrf" value="<%= cartToken %>"><button class="remove-item" name="action" value="remove">Remove</button></form></div><strong><%= line.product ? money(line.product.price*line.quantity) : '—' %></strong></li><% } %></ul>
+<section class="cart-summary"><h2>Bag summary</h2><p>Subtotal <strong><%= money(cart.subtotal) %></strong></p><% if(cart.discount>0) { %><p>Coupon savings <strong>−<%= money(cart.discount) %></strong></p><% } %><p>Total <strong><%= money(cart.total) %></strong></p>
+<form class="cart-coupon" method="post" action="/cart/coupon"><input type="hidden" name="_csrf" value="<%= cartToken %>"><label for="coupon">Coupon code</label><input id="coupon" name="code" maxlength="20" value="<%= cart.coupon || '' %>"><button class="shop-button secondary" name="action" value="apply">Apply</button><% if(cart.coupon) { %><button class="shop-button secondary" name="action" value="remove">Remove coupon</button><% } %></form><% if(cart.coupon&&!cart.couponEligible) { %><p class="shop-alert">The saved coupon has expired or no longer applies. It gives no discount.</p><% } %>
+<% if(cart.canCheckout) { %><a class="shop-button" href="/checkout">Continue to Checkout Review</a><% } else { %><button class="shop-button" disabled>Checkout unavailable</button><p class="shop-alert">Remove unavailable products or correct stock quantities to continue.</p><% } %></section>
+<% } else { %><p>Your shopping bag is empty.</p><% } %><a class="shop-back" href="/products">← Continue Shopping</a>
+<% } %>
+</main><%- include('toast') %><script src="/js/storefront.js" defer></script></body></html>

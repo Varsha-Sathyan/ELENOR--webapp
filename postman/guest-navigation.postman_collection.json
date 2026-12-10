@@ -1,0 +1,78 @@
+{
+  "info": {
+    "name": "ELENOR guest navigation",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Root opens the public homepage; cart and wishlist mutations require login. Run without customer session cookies."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3100"
+    }
+  ],
+  "item": [
+    {
+      "name": "Homepage",
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected redirect', function () { pm.response.to.have.status(302); pm.expect(pm.response.headers.get('Location')).to.eql('/home'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Guest cart",
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/cart/radiance-serum"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected redirect', function () { pm.response.to.have.status(302); pm.expect(pm.response.headers.get('Location')).to.eql('/login'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Guest wishlist",
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/wishlist/radiance-serum"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected redirect', function () { pm.response.to.have.status(302); pm.expect(pm.response.headers.get('Location')).to.eql('/login'); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

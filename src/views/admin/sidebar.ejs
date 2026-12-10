@@ -4,9 +4,9 @@
   <nav aria-label="Admin navigation">
     <% const items = [
       ['grid', 'DASH BOARD', '/admin', 'dashboard'],
-      ['tree', 'PRODUCTS'], ['cart', 'ORDERS'],
+      ['tree', 'PRODUCTS', '/admin/products', 'products'], ['cart', 'ORDERS'],
       ['users', 'USERS', '/admin/users', 'users'],
-      ['tree', 'CATEGORIES'], ['tree', 'COUPONS'], ['tree', 'BANNERS'],
+      ['tree', 'CATEGORIES', '/admin/categories', 'categories'], ['tree', 'COUPONS'], ['tree', 'BANNERS', '/admin/banners', 'banners'],
       ['users', 'SALES REPORT'], ['tree', 'OFFERS']
     ]; %>
     <% for (const [icon, label, href, key] of items) { %>

@@ -4,6 +4,7 @@ const connectDB = require('./src/config/database');
 
 async function startServer() {
   await connectDB();
+  await require('./src/services/catalogSeed')();
   const port = process.env.PORT || 3000;
   return app.listen(port, () => console.log(`ELENOR server running at http://localhost:${port}`));
 }

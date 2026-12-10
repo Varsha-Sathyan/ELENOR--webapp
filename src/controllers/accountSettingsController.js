@@ -101,6 +101,7 @@ exports.saveAddress = async (req, res, next) => {
     }
     const result = await User.updateOne(filter, update, { runValidators: true });
     if (!result.matchedCount) return res.status(400).render('user/addressForm', { address, action, error: 'This address is no longer available. Reload your address list and try again.' });
+    req.session.toast = req.params.id ? 'Address updated successfully.' : 'Address added successfully.';
     res.redirect(303, '/profile/addresses');
   } catch (error) { next(error); }
 };

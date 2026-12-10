@@ -1,0 +1,27 @@
+const assert=require('node:assert/strict');
+const variants=require('../src/services/variantService');
+const catalog=require('../src/services/productService');
+const Product=require('../src/models/Product');
+const Review=require('../src/models/Review');
+const {getReviews}=require('../src/services/reviewService');
+(async()=>{
+ const cartService=require('../src/services/cartService');
+ assert.equal(cartService.nextQuantity('add',2,'3',10),5);
+ assert.throws(()=>cartService.nextQuantity('add',0,'0',10),/Quantity/);
+ assert.throws(()=>cartService.nextQuantity('add',0,'3',2),/Only 2/);
+ assert.throws(()=>cartService.nextQuantity('add',9,'2',20),/Quantity/);
+ const raw={price:100,stock:5,discountPercent:10,category:{_id:'1234567890abcdef12345678',name:'Serums'},imageCount:0};
+ let rows=variants.presentVariants(raw);
+ assert.deepEqual(rows.map(v=>v.volume),[30,100,200]);assert.deepEqual(rows.map(v=>v.price),[90,90,90]);assert.deepEqual(rows.map(v=>v.stock),[5,5,5]);
+ raw.variants=[{key:'travel',price:25,stock:2,enabled:true},{key:'standard',price:999,stock:null,enabled:true},{key:'large',price:150,stock:8,enabled:false}];
+ rows=variants.presentVariants(raw);assert.equal(rows[0].price,22.5);assert.equal(rows[0].stock,2);assert.equal(rows[1].price,90);assert.equal(rows[2].stock,0);
+ const product=catalog.present(raw);assert.equal(variants.resolveVariant(product,'travel').volume,30);assert.equal(variants.resolveVariant(product,'invalid'),null);
+ assert.equal(variants.cartKey('serum','travel'),'serum~travel');assert.equal(variants.cartKey('serum','standard'),'serum');assert.equal(variants.parseCartKey('serum').variant,'standard');assert.equal(variants.parseCartKey('serum~travel').slug,'serum');assert.equal(variants.parseCartKey('serum~bad'),null);
+ assert.equal(variants.quantityForProduct({serum:3,'serum~travel':2,'serum~large':1,other:8},'serum','serum~travel'),4);
+ assert.throws(()=>variants.adminVariants({variant_travel_price:'-5'}),/price/);assert.throws(()=>variants.adminVariants({variant_large_stock:'1.5'}),/stock/);
+ const doc=new Product({name:'Fixture Product',slug:'fixture-product',category:'1234567890abcdef12345678',description:'Fixture description',price:100,stock:5,images:['one','two','three']});
+ await doc.validate();assert.equal(doc.variants.length,3);assert.equal(doc.demoReviews.length,3);
+ Review.aggregate=async()=>[];Review.find=()=>{const chain={populate(){return chain;},sort(){return chain;},skip(){return chain;},limit(){return chain;},lean:async()=>[]};return chain;};
+ const reviews=await getReviews(doc._id);assert.equal(reviews.count,0);assert.equal(reviews.average,0);
+ console.log('PASS: size defaults and overrides, shared-stock limits, stable cart keys, legacy carts, schema validation and exclusion of sample reviews from real ratings.');
+})().catch(error=>{console.error(error);process.exitCode=1;});

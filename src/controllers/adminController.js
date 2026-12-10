@@ -59,6 +59,7 @@ exports.updateUserAccess = async (req, res, next) => {
     const blocking = req.body.action === 'block';
     const result = await setUserBlocked(req.params.id, blocking);
     if (!result.matchedCount) return next();
+    req.session.toast = blocking ? 'Customer blocked successfully.' : 'Customer unblocked successfully.';
     res.redirect(303, userListUrl(userListOptions(req.query)));
   } catch (error) { next(error); }
 };

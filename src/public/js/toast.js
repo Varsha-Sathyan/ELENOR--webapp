@@ -1,0 +1,1 @@
+document.querySelectorAll('.toast-notification').forEach(toast => { toast.querySelector('button').addEventListener('click', () => toast.remove()); setTimeout(() => toast.remove(), 3500); });

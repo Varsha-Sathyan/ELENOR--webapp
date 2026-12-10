@@ -7,6 +7,7 @@ const userSchema = new mongoose.Schema({
   googleSubject: { type: String, unique: true, sparse: true },
   phone: { type: String, default: '' },
   avatar: { type: String, default: '' },
+  wishlist: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Product' }],
   addresses: [{
     label: { type: String, required: true },
     fullName: { type: String, required: true },

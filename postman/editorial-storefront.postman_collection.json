@@ -1,0 +1,90 @@
+{
+  "info": {
+    "name": "ELENOR editorial storefront",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3100"
+    }
+  ],
+  "item": [
+    {
+      "name": "Home",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/home"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Page is available',()=>pm.response.to.have.status(200));",
+              "pm.test('Expected page content',()=>pm.expect(pm.response.text()).to.include(\"Your skin.\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Separate search",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/search?q=serum"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Page is available',()=>pm.response.to.have.status(200));",
+              "pm.test('Expected page content',()=>pm.expect(pm.response.text()).to.include(\"search-query\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Product filter panel",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/products?skin=oily&priceBand=500-1000"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Page is available',()=>pm.response.to.have.status(200));",
+              "pm.test('Expected page content',()=>pm.expect(pm.response.text()).to.include(\"filter-panel\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Popularity sorting",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/products?sort=popular"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Page is available',()=>pm.response.to.have.status(200));",
+              "pm.test('Expected page content',()=>pm.expect(pm.response.text()).to.include(\"sort-panel\"));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

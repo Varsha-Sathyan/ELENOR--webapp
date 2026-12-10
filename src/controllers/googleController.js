@@ -90,6 +90,7 @@ exports.completeSignIn = async (req, res, next) => {
     req.session.userId = user.id;
     req.session.sessionVersion = user.sessionVersion ?? 0;
     if (cart) req.session.cart = cart;
+    req.session.toast = 'Successfully logged in with Google.';
     req.session.save(error => error ? next(error) : res.redirect('/home'));
   } catch (error) { next(error); }
 };

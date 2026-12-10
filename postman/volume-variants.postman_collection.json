@@ -1,0 +1,34 @@
+{
+  "info": {
+    "name": "ELENOR volume variants",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Cart requests accept optional variant=travel|standard|large; omission keeps legacy Standard behavior. Unit prices and aggregate stock are enforced by the server. Demo reviews are clearly labeled and excluded from genuine ratings."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3100"
+    }
+  ],
+  "item": [
+    {
+      "name": "Travel size details",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/products/radiance-serum?variant=travel"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Page is available',()=>pm.response.to.have.status(200));",
+              "pm.test('Volumes and labeled sample reviews',()=>{pm.expect(pm.response.text()).to.include('30 ml').and.to.include('100 ml').and.to.include('200 ml').and.to.include('DEMO CONTENT');});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

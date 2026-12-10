@@ -1,0 +1,4 @@
+<% const notification = (typeof toast === 'string' && toast) || (typeof success === 'string' && success); %>
+<link rel="stylesheet" href="/css/toast.css">
+<% if (notification) { %><div class="toast-notification" role="status" aria-live="polite"><span>✓</span><p><%= notification %></p><button type="button" aria-label="Dismiss notification">×</button></div><% } %>
+<script src="/js/toast.js" defer></script>

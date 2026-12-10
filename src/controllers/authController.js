@@ -17,6 +17,7 @@ const renderOtp = (req, res, error = null, status = 200) => res.status(status).r
   resendSeconds: Math.max(0, Math.ceil(((req.session.pendingSignup.resendAfter || 0) - Date.now()) / 1000))
 });
 
+
 exports.showSignup = (req, res) => res.render('auth/signup', {
   error: null,
   values: { referralId: typeof req.query.ref === 'string' ? req.query.ref.slice(0, 100) : '' }
@@ -80,8 +81,10 @@ exports.verifyOtp = async (req, res, next) => {
       return renderOtp(req, res, 'Incorrect code. Please enter your four-digit OTP.', 400);
     }
     const user = await User.create({ fullName: pending.fullName, email: pending.email, password: pending.password, referralId: pending.referralId, referredBy: pending.referredBy, emailVerified: true });
-    await signIn(req, user);
-    res.redirect(303, '/home');
+    delete req.session.pendingSignup;
+    req.session.toast = 'Registration successful. Please sign in.';
+    await saveSession(req);
+    res.redirect(303, '/login');
   } catch (err) {
     if (err.code === 11000) {
       delete req.session.pendingSignup;
@@ -123,6 +126,8 @@ exports.login = async (req, res, next) => {
     if (!user?.password || !user.emailVerified || !(await bcrypt.compare(password, user.password))) return fail(401, 'Invalid email or password. If you signed up with Google, use Continue with Google.');
     if (user.isBlocked) return fail(403, blockedMessage);
     await signIn(req, user);
+    req.session.toast = 'Successfully logged in.';
+    await saveSession(req);
     if (wantsJson) return res.json({ signedIn: true });
     res.redirect(303, '/home');
   } catch (err) { next(err); }
